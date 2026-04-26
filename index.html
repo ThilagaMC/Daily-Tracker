@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Thilaga's Daily Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:#F5F7FA;color:#1A2035;min-height:100vh;padding-bottom:90px}
+:root{
+  --bg:#F5F7FA;--card:#FFFFFF;--card2:#F0F4FF;
+  --teal:#0B9E87;--teal-l:#E6FAF7;--teal-b:#B2EDE5;
+  --orange:#E8682A;--orange-l:#FEF0E7;--orange-b:#FCCFB3;
+  --purple:#7C5CBF;--purple-l:#F3EEFF;--purple-b:#D4C2F5;
+  --blue:#2B7FD4;--blue-l:#EAF3FF;--blue-b:#B3D4F5;
+  --yellow:#C8900A;--yellow-l:#FFF8E6;--yellow-b:#FFE0A0;
+  --green:#1A9645;--green-l:#EDFAF3;--green-b:#A8E6BF;
+  --red:#D63B3B;--red-l:#FFF0F0;--red-b:#FFBBBB;
+  --muted:#7A8599;--border:#E2E8F0;--text:#1A2035;--text2:#5A6680;
+}
+
+/* HEADER */
+.hdr{background:#fff;padding:20px 18px 16px;border-bottom:1px solid var(--border);position:relative}
+.hdr::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--blue),var(--purple))}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.hdr-left h1{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text);letter-spacing:-0.3px}
+.hdr-left .sub{font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+.live-box{text-align:right}
+.live-time{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--teal);letter-spacing:1px;line-height:1}
+.live-ampm{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+
+/* PROGRESS ROW */
+.prog-row{display:flex;align-items:center;gap:12px}
+.ring-wrap{position:relative;width:60px;height:60px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#E8EDF5;stroke-width:5}
+.ring-fill{fill:none;stroke:var(--teal);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.ring-txt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ring-pct{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--teal)}
+.ring-lbl{font-size:7px;color:var(--muted);font-weight:700;letter-spacing:.3px}
+.prog-info{flex:1}
+.prog-main{font-size:14px;font-weight:700;color:var(--text)}
+.prog-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.prog-bar-wrap{margin-top:6px;background:#E8EDF5;border-radius:10px;height:5px;overflow:hidden}
+.prog-bar{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--teal),var(--blue));transition:width .6s}
+
+/* CURRENT BLOCK */
+.curr-banner{margin:12px 16px 0;background:var(--teal-l);border:1px solid var(--teal-b);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.curr-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.curr-label{font-size:10px;font-weight:700;color:var(--teal);letter-spacing:.5px;text-transform:uppercase}
+.curr-name{font-size:13px;font-weight:700;color:var(--text);margin-top:1px}
+
+/* TABS */
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.tab{flex:1;padding:10px 2px 8px;text-align:center;font-size:9px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;letter-spacing:.4px;text-transform:uppercase;transition:all .2s}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal)}
+.tab i{font-size:16px;display:block;margin-bottom:2px;font-style:normal}
+.panel{display:none;padding:14px}
+.panel.active{display:block}
+
+/* SECTION TITLE */
+.sec-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px}
+
+/* BLOCK ITEMS */
+.block-item{border-radius:12px;margin-bottom:8px;overflow:hidden;border:1px solid var(--border);background:#fff;transition:border .2s;cursor:pointer}
+.block-item.is-active{border-color:var(--teal);background:var(--teal-l)}
+.block-item.is-done{background:var(--green-l);border-color:var(--green-b)}
+.block-head{display:flex;align-items:center;gap:10px;padding:11px 13px}
+.block-bar{width:4px;height:34px;border-radius:3px;flex-shrink:0}
+.block-info{flex:1}
+.block-time{font-size:10px;font-weight:600;color:var(--muted);margin-bottom:1px;letter-spacing:.2px}
+.block-name{font-size:13px;font-weight:700;color:var(--text)}
+.block-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap;margin-right:6px}
+.block-chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;background:#fff;transition:all .15s}
+.block-chk.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:900}
+
+/* tag colours */
+.tag-morning{background:var(--yellow-l);color:var(--yellow)}
+.tag-skill{background:var(--orange-l);color:var(--orange)}
+.tag-prep{background:var(--blue-l);color:var(--blue)}
+.tag-fitness{background:var(--orange-l);color:var(--orange)}
+.tag-growth{background:var(--purple-l);color:var(--purple)}
+.tag-selfcare{background:var(--blue-l);color:var(--blue)}
+.tag-career{background:var(--teal-l);color:var(--teal)}
+.tag-work{background:#F0F2F8;color:var(--muted)}
+.tag-recovery{background:var(--green-l);color:var(--green)}
+/* bar colours */
+.bar-morning{background:var(--yellow)}
+.bar-skill{background:var(--orange)}
+.bar-prep{background:var(--blue)}
+.bar-fitness{background:var(--orange)}
+.bar-growth{background:var(--purple)}
+.bar-selfcare{background:var(--blue)}
+.bar-career{background:var(--teal)}
+.bar-work{background:var(--muted)}
+.bar-recovery{background:var(--green)}
+
+/* HABITS */
+.hab-score-row{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border-radius:14px;border:1px solid var(--border);margin-bottom:14px}
+.hab-score-num{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;color:var(--teal);line-height:1}
+.hab-score-info{flex:1}
+.hab-score-label{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.hab-score-bar-wrap{background:#E8EDF5;border-radius:10px;height:6px;overflow:hidden}
+.hab-score-bar{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:10px;transition:width .5s}
+.hab-section{margin-bottom:14px}
+.hab-section-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;padding-left:2px}
+.hab-row{display:flex;align-items:center;gap:10px;padding:10px 13px;background:#fff;border-radius:10px;margin-bottom:6px;cursor:pointer;border:1px solid var(--border);transition:all .15s}
+.hab-row.on{background:var(--green-l);border-color:var(--green-b)}
+.hab-chk{width:23px;height:23px;border-radius:7px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;background:#F5F7FA;transition:all .15s;font-weight:700}
+.hab-chk.on{background:var(--green);border-color:var(--green);color:#fff}
+.hab-lbl{font-size:13px;font-weight:600;color:var(--text)}
+.hab-lbl.done{text-decoration:line-through;color:var(--muted)}
+
+/* WEEKLY */
+.week-day-card{background:#fff;border-radius:14px;margin-bottom:10px;border:1px solid var(--border);overflow:hidden}
+.week-day-card.today-card{border-color:var(--teal);border-width:2px}
+.wdc-head{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;user-select:none}
+.wdc-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.wdc-info{flex:1}
+.wdc-dayname{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--text)}
+.wdc-date{font-size:11px;color:var(--muted);font-weight:500;margin-top:1px}
+.wdc-right{display:flex;align-items:center;gap:8px}
+.wdc-score{font-family:'Syne',sans-serif;font-size:16px;font-weight:800}
+.score-g{color:var(--green)}.score-y{color:var(--yellow)}.score-r{color:var(--red)}.score-m{color:var(--muted)}
+.wdc-chevron{font-size:16px;color:var(--muted);transition:transform .2s;font-style:normal}
+.wdc-chevron.open{transform:rotate(180deg)}
+.wdc-body{display:none;padding:0 14px 14px;border-top:1px solid var(--border)}
+.wdc-body.open{display:block}
+.wdc-section{margin-top:10px}
+.wdc-section-title{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.wdc-chip-row{display:flex;flex-wrap:wrap;gap:5px}
+.wdc-chip{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;border:1px solid var(--border)}
+.chip-done{background:var(--green-l);border-color:var(--green-b);color:var(--green)}
+.chip-miss{background:#F5F7FA;color:var(--muted)}
+.wdc-log{margin-top:10px;background:var(--card2);border-radius:10px;padding:10px 12px;border:1px solid var(--border)}
+.wdc-log-row{font-size:12px;color:var(--text2);margin-bottom:4px;line-height:1.5}
+.wdc-log-row span{color:var(--text);font-weight:600}
+.wdc-empty{font-size:12px;color:var(--muted);text-align:center;padding:10px 0}
+
+/* STREAK PILLS */
+.streak-row{display:flex;gap:8px;margin-bottom:14px}
+.streak-pill{flex:1;background:#fff;border-radius:12px;padding:12px 8px;text-align:center;border:1px solid var(--border)}
+.streak-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--orange)}
+.streak-lbl{font-size:10px;color:var(--muted);font-weight:600;margin-top:2px}
+.mini-streaks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.mstreak{background:#fff;border-radius:12px;padding:12px 8px;text-align:center;border:1px solid var(--border)}
+.mstreak-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:2px}
+.mstreak-lbl{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:.3px}
+
+/* 50 DAY GRID */
+.fifty-grid{display:flex;flex-wrap:wrap;gap:4px}
+.fifty-dot{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+
+/* LOG */
+.log-card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid var(--border)}
+.log-field{margin-bottom:11px}
+.log-field label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:5px}
+.log-field input,.log-field textarea{width:100%;background:#F5F7FA;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;resize:none;transition:border .2s}
+.log-field input:focus,.log-field textarea:focus{border-color:var(--teal);background:#fff}
+.log-save-btn{width:100%;padding:14px;background:var(--teal);color:#fff;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;border:none;border-radius:12px;cursor:pointer;letter-spacing:.3px;margin-top:4px}
+.log-entry{background:#fff;border-radius:12px;padding:13px;margin-bottom:8px;border:1px solid var(--border)}
+.log-entry-date{font-size:11px;color:var(--teal);font-weight:700;margin-bottom:7px}
+.log-entry-row{font-size:12px;color:var(--text2);margin-bottom:3px;line-height:1.5}
+.log-entry-row span{color:var(--text);font-weight:600}
+.empty-state{text-align:center;padding:24px;color:var(--muted);font-size:13px;font-weight:500}
+
+/* SYNC BUTTONS */
+.sync-bar{display:flex;gap:8px;margin-bottom:14px}
+.sync-btn{flex:1;padding:11px 8px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--border);text-align:center;transition:all .15s}
+.export-btn{background:var(--teal-l);color:var(--teal);border-color:var(--teal-b)}
+.import-btn{background:var(--orange-l);color:var(--orange);border-color:var(--orange-b)}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="hdr-left">
+      <h1>Thilaga's Tracker</h1>
+      <div class="sub" id="hdrDate">Loading...</div>
+    </div>
+    <div class="live-box">
+      <div class="live-time" id="liveClock">--:--</div>
+      <div class="live-ampm" id="liveAmPm">--</div>
+    </div>
+  </div>
+  <div class="prog-row">
+    <div class="ring-wrap">
+      <svg width="60" height="60" viewBox="0 0 60 60">
+        <circle class="ring-bg" cx="30" cy="30" r="25"/>
+        <circle class="ring-fill" id="ringFill" cx="30" cy="30" r="25" stroke-dasharray="157" stroke-dashoffset="157"/>
+      </svg>
+      <div class="ring-txt">
+        <div class="ring-pct" id="ringPct">0%</div>
+        <div class="ring-lbl">TODAY</div>
+      </div>
+    </div>
+    <div class="prog-info">
+      <div class="prog-main" id="progMain">0 / 10 blocks done</div>
+      <div class="prog-sub" id="progSub">Keep going!</div>
+      <div class="prog-bar-wrap"><div class="prog-bar" id="progBar" style="width:0%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CURRENT BLOCK -->
+<div class="curr-banner">
+  <div class="curr-dot"></div>
+  <div>
+    <div class="curr-label">NOW ACTIVE</div>
+    <div class="curr-name" id="currName">Loading...</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="show('today','ta')" id="ta"><i>📅</i>TODAY</div>
+  <div class="tab" onclick="show('habits','tb')" id="tb"><i>✅</i>HABITS</div>
+  <div class="tab" onclick="show('weekly','tc')" id="tc"><i>📊</i>WEEKLY</div>
+  <div class="tab" onclick="show('log','td')" id="td"><i>📖</i>LOG</div>
+</div>
+
+<!-- ══════ TODAY ══════ -->
+<div class="panel active" id="panel-today">
+  <div class="sec-title">Your Schedule — Tap to Mark Done</div>
+  <div id="blocksWrap"></div>
+</div>
+
+<!-- ══════ HABITS ══════ -->
+<div class="panel" id="panel-habits">
+  <div class="hab-score-row">
+    <div class="hab-score-num" id="habNum">0</div>
+    <div class="hab-score-info">
+      <div class="hab-score-label" id="habLabel">of 11 habits completed today</div>
+      <div class="hab-score-bar-wrap"><div class="hab-score-bar" id="habBar" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="hab-section">
+    <div class="hab-section-lbl">💪 Fitness</div>
+    <div id="hFitness"></div>
+  </div>
+  <div class="hab-section">
+    <div class="hab-section-lbl">📚 Learning & Growth</div>
+    <div id="hLearn"></div>
+  </div>
+  <div class="hab-section">
+    <div class="hab-section-lbl">💼 Work & Recovery</div>
+    <div id="hWork"></div>
+  </div>
+</div>
+
+<!-- ══════ WEEKLY ══════ -->
+<div class="panel" id="panel-weekly">
+  <div class="sec-title" style="margin-bottom:10px;">Streaks</div>
+  <div class="streak-row">
+    <div class="streak-pill">
+      <div class="streak-val" id="strOverall">0</div>
+      <div class="streak-lbl">🔥 Day Streak</div>
+    </div>
+    <div class="streak-pill">
+      <div class="streak-val" style="color:var(--orange)" id="strGym">0</div>
+      <div class="streak-lbl">🏋️ Gym Streak</div>
+    </div>
+  </div>
+  <div class="mini-streaks">
+    <div class="mstreak"><div class="mstreak-val" style="color:var(--teal)" id="msStudy">0</div><div class="mstreak-lbl">☁️ STUDY</div></div>
+    <div class="mstreak"><div class="mstreak-val" style="color:var(--purple)" id="msRead">0</div><div class="mstreak-lbl">📚 READ</div></div>
+    <div class="mstreak"><div class="mstreak-val" style="color:var(--yellow)" id="msDrive">0</div><div class="mstreak-lbl">🚗 DRIVE</div></div>
+  </div>
+
+  <div class="sec-title" style="margin-bottom:10px;">This Week — Tap Any Day to Expand</div>
+  <div id="weekCards"></div>
+
+  <div class="sec-title" style="margin-bottom:10px;margin-top:4px;">50-Day Journey</div>
+  <div class="fifty-grid" id="fiftyGrid"></div>
+</div>
+
+<!-- ══════ LOG ══════ -->
+<div class="panel" id="panel-log">
+  <div class="sync-bar">
+    <button class="sync-btn export-btn" onclick="exportData()">📤 Export Data</button>
+    <button class="sync-btn import-btn" onclick="document.getElementById('importFile').click()">📥 Import Data</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+
+  <div class="log-card">
+    <div class="log-field">
+      <label>📚 Book Reading — What did you read?</label>
+      <input type="text" id="lBook" placeholder="e.g. Atomic Habits — Ch.3, pages 45–68">
+    </div>
+    <div class="log-field">
+      <label>☁️ Cloud Security — Topic studied</label>
+      <input type="text" id="lStudy" placeholder="e.g. IAM Roles & Policies — AWS Fundamentals">
+    </div>
+    <div class="log-field">
+      <label>💡 One Win Today</label>
+      <input type="text" id="lWin" placeholder="e.g. Gym done + 1.5 hrs focused study">
+    </div>
+    <div class="log-field">
+      <label>😓 One Thing I Struggled With</label>
+      <input type="text" id="lStruggle" placeholder="e.g. Couldn't focus during study block">
+    </div>
+    <div class="log-field">
+      <label>🌟 Tomorrow's Focus</label>
+      <input type="text" id="lTmrw" placeholder="e.g. Complete IAM topic + finish Chapter 4">
+    </div>
+    <div class="log-field">
+      <label>⏰ Wake-Up Time Today</label>
+      <input type="text" id="lWake" placeholder="e.g. 6:05 AM">
+    </div>
+    <button class="log-save-btn" onclick="saveLog()">SAVE TODAY'S LOG ✓</button>
+  </div>
+
+  <div class="sec-title">Past Logs</div>
+  <div id="logHistory"><div class="empty-state">No logs yet. Save today's first entry! ✍️</div></div>
+</div>
+
+<script>
+// ─── DATA ──────────────────────────────────────────────────────────────────
+const KEY = 'thilaga_prod_v2';
+let st = JSON.parse(localStorage.getItem(KEY) || 'null') || { blocks:{}, habits:{}, logs:{} };
+function save(){ localStorage.setItem(KEY, JSON.stringify(st)); }
+function todayKey(){ return new Date().toISOString().split('T')[0]; }
+
+// ─── SCHEDULE ──────────────────────────────────────────────────────────────
+const BLOCKS = [
+  { id:'wakeup',  time:'6:00 – 6:30 AM',   name:'Wake Up & Freshen Up',          cat:'morning',  tag:'Morning',   start:360,  end:390  },
+  { id:'drive',   time:'6:30 – 7:30 AM',   name:'Driving Class',                 cat:'skill',    tag:'Skill',     start:390,  end:450  },
+  { id:'prework', time:'7:30 – 8:00 AM',   name:'Freshen Up + Pre-Workout Snack',cat:'prep',     tag:'Prep',      start:450,  end:480  },
+  { id:'gym',     time:'8:00 – 9:30 AM',   name:'Gym Session',                   cat:'fitness',  tag:'Fitness',   start:480,  end:570  },
+  { id:'rest',    time:'9:30 – 10:30 AM',  name:'Rest + Book Reading',           cat:'growth',   tag:'Growth',    start:570,  end:630  },
+  { id:'bfast',   time:'10:30 AM – 12 PM', name:'Freshen Up + Breakfast (Oats)', cat:'selfcare', tag:'Self Care', start:630,  end:720  },
+  { id:'study',   time:'12:00 – 2:00 PM',  name:'Study — Cloud Security',        cat:'career',   tag:'Career',    start:720,  end:840  },
+  { id:'lunch',   time:'2:00 – 2:30 PM',   name:'Lunch',                         cat:'selfcare', tag:'Self Care', start:840,  end:870  },
+  { id:'work',    time:'2:30 – 11:00 PM',  name:'Work Shift',                    cat:'work',     tag:'Work',      start:870,  end:1380 },
+  { id:'sleep',   time:'11:30 PM – 12 AM', name:'Wind Down + Sleep',             cat:'recovery', tag:'Recovery',  start:1410, end:1440 },
+];
+
+const HABITS = {
+  fitness: [
+    { id:'presnack', lbl:'⚡ Had pre-workout banana' },
+    { id:'gym',      lbl:'🏋️ Completed gym session' },
+    { id:'water',    lbl:'💧 Drank 3 litres of water' },
+    { id:'oats',     lbl:'🥣 Had Pintola oats (50g measured)' },
+    { id:'norice',   lbl:'🍚 Zero rice at dinner' },
+  ],
+  learn: [
+    { id:'reading',  lbl:'📚 Read book (9:30–10:30 AM)' },
+    { id:'cloudsec', lbl:'☁️ Studied Cloud Security (12–2 PM)' },
+    { id:'driving',  lbl:'🚗 Attended driving class' },
+  ],
+  work: [
+    { id:'workshift',lbl:'💼 Completed full work shift' },
+    { id:'sleep12',  lbl:'😴 Slept by 12 AM' },
+    { id:'nophone',  lbl:'📵 No phone 15 min before sleep' },
+  ]
+};
+const ALL_HABITS = [...HABITS.fitness, ...HABITS.learn, ...HABITS.work];
+const TOTAL_HAB = ALL_HABITS.length;
+
+// ─── CLOCK ─────────────────────────────────────────────────────────────────
+function updateClock(){
+  const n = new Date();
+  const h = n.getHours(), m = n.getMinutes(), s = n.getSeconds();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  document.getElementById('liveClock').textContent =
+    `${String(h12).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('liveAmPm').textContent = ampm;
+  document.getElementById('hdrDate').textContent =
+    n.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+
+// ─── ACTIVE BLOCK ──────────────────────────────────────────────────────────
+function getActiveBlock(){
+  const n = new Date();
+  const mins = n.getHours()*60 + n.getMinutes();
+  for(const b of BLOCKS){
+    if(mins >= b.start && mins < b.end) return b.id;
+  }
+  return null;
+}
+
+// ─── TABS ──────────────────────────────────────────────────────────────────
+function show(id, tid){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  document.getElementById(tid).classList.add('active');
+  if(id==='weekly') renderWeekly();
+  if(id==='log'){ prefillLog(); renderLog(); }
+}
+
+// ─── RENDER BLOCKS ─────────────────────────────────────────────────────────
+function renderBlocks(){
+  const k = todayKey();
+  const done = st.blocks[k] || {};
+  const active = getActiveBlock();
+  const totalDone = Object.values(done).filter(Boolean).length;
+  const pct = Math.round((totalDone/BLOCKS.length)*100);
+  const circ = 157;
+
+  document.getElementById('ringFill').style.strokeDashoffset = circ-(circ*pct/100);
+  document.getElementById('ringPct').textContent = pct+'%';
+  document.getElementById('progMain').textContent = `${totalDone} / ${BLOCKS.length} blocks done`;
+  document.getElementById('progSub').textContent = pct>=80?'🔥 Crushing it!':pct>=50?'💪 Good momentum!':'Keep going!';
+  document.getElementById('progBar').style.width = pct+'%';
+
+  const ab = BLOCKS.find(b=>b.id===active);
+  document.getElementById('currName').textContent = ab
+    ? `${ab.name} · ${ab.time}`
+    : 'Outside schedule / Rest time 😴';
+
+  let html = '';
+  BLOCKS.forEach(b=>{
+    const isActive = b.id === active;
+    const isDone = !!done[b.id];
+    html += `<div class="block-item ${isActive?'is-active':''} ${isDone?'is-done':''}" onclick="toggleBlock('${b.id}')">
+      <div class="block-head">
+        <div class="block-bar bar-${b.cat}"></div>
+        <div class="block-info">
+          <div class="block-time">${b.time}</div>
+          <div class="block-name">${b.name}</div>
+        </div>
+        <span class="block-tag tag-${b.cat}">${b.tag}</span>
+        <div class="block-chk ${isDone?'on':''}">${isDone?'✓':''}</div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('blocksWrap').innerHTML = html;
+}
+
+function toggleBlock(id){
+  const k = todayKey();
+  if(!st.blocks[k]) st.blocks[k]={};
+  st.blocks[k][id] = !st.blocks[k][id];
+  save(); renderBlocks(); renderHabits();
+}
+
+// ─── RENDER HABITS ─────────────────────────────────────────────────────────
+function renderHabits(){
+  const k = todayKey();
+  const ch = st.habits[k] || {};
+  const done = Object.values(ch).filter(Boolean).length;
+  const pct = Math.round((done/TOTAL_HAB)*100);
+
+  document.getElementById('habNum').textContent = done;
+  document.getElementById('habLabel').textContent = `of ${TOTAL_HAB} habits completed today`;
+  document.getElementById('habBar').style.width = pct+'%';
+
+  ['fitness','learn','work'].forEach(sec=>{
+    const list = HABITS[sec];
+    const elId = {fitness:'hFitness',learn:'hLearn',work:'hWork'}[sec];
+    document.getElementById(elId).innerHTML = list.map(h=>{
+      const on = !!ch[h.id];
+      return `<div class="hab-row ${on?'on':''}" onclick="toggleHabit('${h.id}')">
+        <div class="hab-chk ${on?'on':''}">${on?'✓':''}</div>
+        <div class="hab-lbl ${on?'done':''}">${h.lbl}</div>
+      </div>`;
+    }).join('');
+  });
+}
+
+function toggleHabit(id){
+  const k = todayKey();
+  if(!st.habits[k]) st.habits[k]={};
+  st.habits[k][id] = !st.habits[k][id];
+  save(); renderHabits();
+}
+
+// ─── RENDER WEEKLY ─────────────────────────────────────────────────────────
+function renderWeekly(){
+  const today = new Date();
+  const todayStr = todayKey();
+  const dow = today.getDay();
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - (dow===0?6:dow-1));
+
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const fullDays = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  // ── Streak calculation ──
+  let overallStreak=0, gymStreak=0, studyStreak=0, readStreak=0, driveStreak=0;
+  let gymGoing=true, studyGoing=true, readGoing=true, driveGoing=true;
+  const checkDate = new Date(today);
+  for(let i=0;i<50;i++){
+    const dk = checkDate.toISOString().split('T')[0];
+    if(dk > todayStr){ checkDate.setDate(checkDate.getDate()-1); continue; }
+    const h = st.habits[dk]||{}, b = st.blocks[dk]||{};
+    const tot = Object.values(h).filter(Boolean).length + Object.values(b).filter(Boolean).length;
+    if(tot>=8) overallStreak++; else if(i>0) { break; }
+    if(gymGoing && h.gym) gymStreak++; else gymGoing=false;
+    if(studyGoing && h.cloudsec) studyStreak++; else studyGoing=false;
+    if(readGoing && h.reading) readStreak++; else readGoing=false;
+    if(driveGoing && h.driving) driveStreak++; else driveGoing=false;
+    checkDate.setDate(checkDate.getDate()-1);
+  }
+  document.getElementById('strOverall').textContent = overallStreak;
+  document.getElementById('strGym').textContent = gymStreak;
+  document.getElementById('msStudy').textContent = studyStreak;
+  document.getElementById('msRead').textContent = readStreak;
+  document.getElementById('msDrive').textContent = driveStreak;
+
+  // ── Week cards ──
+  let wHtml = '';
+  for(let i=0;i<7;i++){
+    const d = new Date(monday);
+    d.setDate(monday.getDate()+i);
+    const dk = d.toISOString().split('T')[0];
+    const isToday = dk===todayStr;
+    const isFuture = d > today;
+    const h = st.habits[dk]||{}, b = st.blocks[dk]||{};
+    const habDone = Object.values(h).filter(Boolean).length;
+    const blkDone = Object.values(b).filter(Boolean).length;
+    const tot = habDone+blkDone;
+    const scoreClass = isFuture?'score-m':tot>=16?'score-g':tot>=9?'score-y':tot>0?'score-r':'score-m';
+    const dotCol = isToday?'var(--teal)':isFuture?'#E2E8F0':tot>=16?'var(--green)':tot>=9?'var(--yellow)':tot>0?'var(--red)':'#E2E8F0';
+    const dayName = fullDays[d.getDay()];
+    const dateStr = d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+
+    // Build detail content
+    let blockChips = BLOCKS.map(bl=>{
+      const done = !!b[bl.id];
+      return `<span class="wdc-chip ${done?'chip-done':'chip-miss'}">${bl.name.split(' ')[0]} ${done?'✓':'✗'}</span>`;
+    }).join('');
+
+    let habChips = ALL_HABITS.map(hab=>{
+      const done = !!h[hab.id];
+      return `<span class="wdc-chip ${done?'chip-done':'chip-miss'}">${hab.lbl}</span>`;
+    }).join('');
+
+    const log = st.logs[dk];
+    let logHtml = '';
+    if(log){
+      logHtml = `<div class="wdc-log">`;
+      if(log.book)     logHtml += `<div class="wdc-log-row">📚 <span>${log.book}</span></div>`;
+      if(log.study)    logHtml += `<div class="wdc-log-row">☁️ <span>${log.study}</span></div>`;
+      if(log.win)      logHtml += `<div class="wdc-log-row">💡 <span>${log.win}</span></div>`;
+      if(log.struggle) logHtml += `<div class="wdc-log-row">😓 <span>${log.struggle}</span></div>`;
+      if(log.tmrw)     logHtml += `<div class="wdc-log-row">🌟 <span>${log.tmrw}</span></div>`;
+      if(log.wake)     logHtml += `<div class="wdc-log-row">⏰ Wake: <span>${log.wake}</span></div>`;
+      logHtml += `</div>`;
+    }
+
+    const scoreDisplay = isFuture ? '—' : tot;
+
+    wHtml += `<div class="week-day-card ${isToday?'today-card':''}">
+      <div class="wdc-head" onclick="toggleWeekDay('wd${i}')">
+        <div class="wdc-dot" style="background:${dotCol}"></div>
+        <div class="wdc-info">
+          <div class="wdc-dayname">${dayName} ${isToday?'· Today':''}</div>
+          <div class="wdc-date">${dateStr} · ${isFuture?'Upcoming':blkDone+' blocks · '+habDone+' habits'}</div>
+        </div>
+        <div class="wdc-right">
+          <div class="wdc-score ${scoreClass}">${scoreDisplay}</div>
+          <i class="wdc-chevron" id="chev-wd${i}">▼</i>
+        </div>
+      </div>
+      <div class="wdc-body" id="wd${i}">
+        ${isFuture ? `<div class="wdc-empty">Future day — check back then!</div>` : `
+        <div class="wdc-section">
+          <div class="wdc-section-title">⏰ Time Blocks (${blkDone}/${BLOCKS.length} done)</div>
+          <div class="wdc-chip-row">${blkDone===0?'<span class="wdc-chip chip-miss">None ticked</span>':blockChips}</div>
+        </div>
+        <div class="wdc-section">
+          <div class="wdc-section-title">✅ Habits (${habDone}/${TOTAL_HAB} done)</div>
+          <div class="wdc-chip-row">${habDone===0?'<span class="wdc-chip chip-miss">None completed</span>':habChips}</div>
+        </div>
+        ${log ? `<div class="wdc-section"><div class="wdc-section-title">📖 Daily Log</div>${logHtml}</div>` : ''}
+        `}
+      </div>
+    </div>`;
+  }
+  document.getElementById('weekCards').innerHTML = wHtml;
+
+  // ── 50-day grid ──
+  const start = new Date('2026-04-27');
+  let gHtml = '';
+  for(let d=0;d<50;d++){
+    const dd = new Date(start); dd.setDate(start.getDate()+d);
+    const dk = dd.toISOString().split('T')[0];
+    const isT = dk===todayStr;
+    const isFut = dd>today;
+    const h = st.habits[dk]||{}, b = st.blocks[dk]||{};
+    const tot = Object.values(h).filter(Boolean).length+Object.values(b).filter(Boolean).length;
+    let bg='#E8EDF5', textColor='#7A8599';
+    if(isT){ bg='var(--orange)'; textColor='#fff'; }
+    else if(!isFut && tot>=16){ bg='var(--green)'; textColor='#fff'; }
+    else if(!isFut && tot>=9){ bg='var(--yellow-b)'; textColor='#7A5800'; }
+    else if(!isFut && tot>0){ bg='var(--red-b)'; textColor='var(--red)'; }
+    gHtml += `<div class="fifty-dot" style="background:${bg};color:${textColor};">${d+1}</div>`;
+  }
+  document.getElementById('fiftyGrid').innerHTML = gHtml;
+}
+
+function toggleWeekDay(id){
+  const body = document.getElementById(id);
+  const chev = document.getElementById('chev-'+id);
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+
+// ─── LOG ───────────────────────────────────────────────────────────────────
+function saveLog(){
+  const k = todayKey();
+  st.logs[k] = {
+    book:     document.getElementById('lBook').value.trim(),
+    study:    document.getElementById('lStudy').value.trim(),
+    win:      document.getElementById('lWin').value.trim(),
+    struggle: document.getElementById('lStruggle').value.trim(),
+    tmrw:     document.getElementById('lTmrw').value.trim(),
+    wake:     document.getElementById('lWake').value.trim(),
+  };
+  save();
+  renderLog();
+  alert('✅ Log saved successfully!');
+}
+
+function prefillLog(){
+  const k = todayKey();
+  const l = st.logs[k];
+  if(!l) return;
+  document.getElementById('lBook').value     = l.book||'';
+  document.getElementById('lStudy').value    = l.study||'';
+  document.getElementById('lWin').value      = l.win||'';
+  document.getElementById('lStruggle').value = l.struggle||'';
+  document.getElementById('lTmrw').value     = l.tmrw||'';
+  document.getElementById('lWake').value     = l.wake||'';
+}
+
+function renderLog(){
+  const logs = Object.entries(st.logs).sort((a,b)=>b[0].localeCompare(a[0]));
+  if(!logs.length){
+    document.getElementById('logHistory').innerHTML='<div class="empty-state">No logs yet. Save today\'s first entry! ✍️</div>';
+    return;
+  }
+  document.getElementById('logHistory').innerHTML = logs.map(([dk,l])=>{
+    const dt = new Date(dk).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+    return `<div class="log-entry">
+      <div class="log-entry-date">📅 ${dt}</div>
+      ${l.book?`<div class="log-entry-row">📚 <span>${l.book}</span></div>`:''}
+      ${l.study?`<div class="log-entry-row">☁️ <span>${l.study}</span></div>`:''}
+      ${l.win?`<div class="log-entry-row">💡 <span>${l.win}</span></div>`:''}
+      ${l.struggle?`<div class="log-entry-row">😓 <span>${l.struggle}</span></div>`:''}
+      ${l.tmrw?`<div class="log-entry-row">🌟 <span>${l.tmrw}</span></div>`:''}
+      ${l.wake?`<div class="log-entry-row">⏰ <span>${l.wake}</span></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ─── EXPORT / IMPORT ───────────────────────────────────────────────────────
+function exportData(){
+  const blob = new Blob([JSON.stringify(st, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `thilaga-tracker-${todayKey()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const imported = JSON.parse(e.target.result);
+      if(imported.blocks && imported.habits && imported.logs){
+        // Merge — keep newer data for any key conflicts
+        Object.assign(st.blocks, imported.blocks);
+        Object.assign(st.habits, imported.habits);
+        Object.assign(st.logs,   imported.logs);
+        save();
+        renderBlocks(); renderHabits(); renderLog();
+        alert('✅ Data imported and merged successfully!');
+      } else {
+        alert('❌ Invalid file format. Please use a file exported from this tracker.');
+      }
+    } catch(err){
+      alert('❌ Failed to read file. Make sure it is a valid JSON file.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+updateClock();
+setInterval(updateClock, 1000);
+setInterval(()=>{ renderBlocks(); }, 60000);
+
+renderBlocks();
+renderHabits();
+renderLog();
+prefillLog();
+</script>
+</body>
+</html>
